@@ -1,0 +1,23 @@
+# Só o código do programa vai para o GitHub.
+# Dados da igreja (templates, fotos, artes, agendas, endereços) NÃO sobem.
+templates/
+fotos/
+saidas/
+agendas/
+formatos/
+lixeira/
+modelos/
+.miniaturas/
+config.json
+*.lnk
+
+# ambiente e builds
+app/.venv/
+__pycache__/
+*.pyc
+*.bak
+*.bak?
+instalador/dist/
+instalador/build/
+instalador/Output/
+registro.txt

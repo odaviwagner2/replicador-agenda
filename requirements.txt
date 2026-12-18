@@ -1,0 +1,12 @@
+pywebview==6.2.1
+psd-tools[composite]==1.28.0
+pillow==13.0.0
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+fonttools==4.69.1
+rembg==2.0.93
+onnxruntime==1.32.0
+aggdraw==1.5.0
+scipy==1.18.1
+scikit-image==0.26.0
+pyinstaller==6.22.3

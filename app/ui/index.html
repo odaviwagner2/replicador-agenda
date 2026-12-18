@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Replicador de Agenda</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- brilhos laranja do fundo -->
+<svg class="bg-swoosh" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sw1" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff6a13" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#ff6a13" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffb066" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <path d="M-40 840 C 260 700, 520 760, 820 905" stroke="url(#sw1)" stroke-width="26" fill="none" filter="url(#blur8)" opacity=".55"/>
+  <path d="M-40 850 C 260 715, 520 772, 820 912" stroke="url(#sw1)" stroke-width="3" fill="none" filter="url(#blur2)"/>
+  <path d="M980 -20 C 1140 60, 1280 40, 1480 -40" stroke="url(#sw1)" stroke-width="22" fill="none" filter="url(#blur8)" opacity=".5"/>
+  <path d="M1000 -8 C 1150 70, 1290 50, 1480 -24" stroke="url(#sw1)" stroke-width="2.5" fill="none" filter="url(#blur2)"/>
+  <path d="M1440 620 C 1340 700, 1300 820, 1340 920" stroke="url(#sw1)" stroke-width="16" fill="none" filter="url(#blur8)" opacity=".35"/>
+</svg>
+
+<header class="topbar">
+  <div class="logo-wrap">
+    <img src="logo.png" class="logo" alt="Igreja Crer+Ser" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-txt',innerHTML:'<small>IGREJA</small>CRER<b>+</b>SER<small>EM CRISTO</small>'}))">
+  </div>
+  <div class="vsep"></div>
+  <div class="app-title"><span data-icon="calendar" class="ic-orange"></span>Replicador de Agenda</div>
+  <nav class="pills">
+    <button class="pill" data-go="agenda"><span data-icon="calendar"></span>Agenda</button>
+    <button class="pill" data-go="gerar"><span data-icon="wand"></span>Gerar Artes</button>
+    <button class="pill" data-go="templates"><span data-icon="layers"></span>Templates <b class="badge" id="cnt-tpl">0</b></button>
+    <button class="pill" data-go="fotos"><span data-icon="image"></span>Fotos</button>
+    <button class="pill" data-go="formatos"><span data-icon="grid"></span>Formatos</button>
+    <button class="pill" data-go="ajuda"><span data-icon="help"></span>Como Usar</button>
+  </nav>
+  <div class="top-right">
+    <button class="icon-btn" id="bell" title="Notificações"><span data-icon="bell"></span><i class="dot hidden" id="bell-dot"></i></button>
+    <div class="notif hidden" id="notif"></div>
+    <div class="vsep sm"></div>
+    <button class="avatar" id="avatar" data-go="config" title="Configurações"></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <button class="side" data-go="inicio"><span data-icon="grid"></span>Início</button>
+    <button class="side" data-go="projetos"><span data-icon="folder"></span>Meus<br>Projetos</button>
+    <button class="side" data-go="agenda"><span data-icon="calendar2"></span>Agenda</button>
+    <button class="side" data-go="config"><span data-icon="gear"></span>Configurações</button>
+    <button class="side" data-go="ajuda"><span data-icon="help"></span>Ajuda</button>
+    <div class="side-foot">LUGAR DE<br><b>ENCONTRO</b><br>COM DEUS</div>
+  </aside>
+
+  <main id="main">
+    <!-- ===== INÍCIO ===== -->
+    <section class="page" id="p-inicio">
+      <div class="hero card">
+        <div>
+          <div class="eyebrow">Replicador de Agenda</div>
+          <h1 id="ola">Bem-vindo!</h1>
+          <p class="muted">Cole a agenda do mês, confira os cultos e deixe o app fazer as artes por você (não precisa ter o Photoshop).</p>
+          <div class="row gap">
+            <button class="btn primary" data-go="agenda"><span data-icon="calendar"></span>Nova agenda do mês</button>
+            <button class="btn ghost" id="i-importar"><span data-icon="upload"></span>Importar PSD</button>
+            <button class="btn ghost" data-go="fotos"><span data-icon="image"></span>Banco de fotos</button>
+          </div>
+        </div>
+        <div class="hero-art"><span data-icon="sparkle"></span><span data-icon="image"></span></div>
+      </div>
+      <div class="stats">
+        <div class="stat card"><span data-icon="layers"></span><div><b id="s-tpl">0</b><small>Templates</small></div></div>
+        <div class="stat card"><span data-icon="users"></span><div><b id="s-fotos">0</b><small>Fotos no banco</small></div></div>
+        <div class="stat card"><span data-icon="image"></span><div><b id="s-artes">0</b><small>Artes geradas</small></div></div>
+        <div class="stat card"><span data-icon="clock"></span><div><b id="s-ult" class="sm">—</b><small>Última geração</small></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2><span data-icon="folder" class="ic-orange"></span>Artes recentes</h2><button class="btn ghost sm" data-go="projetos">Ver todos os projetos</button></div>
+        <div class="gallery" id="i-recentes"></div>
+      </div>
+    </section>
+
+    <!-- ===== AGENDA ===== -->
+    <section class="page" id="p-agenda">
+      <div class="agenda-grid">
+        <div class="card col">
+          <div class="card-head"><h2><i class="num">1</i>Agenda do mês</h2><span data-icon="calendar" class="ic-orange"></span></div>
+          <div class="two">
+            <label>Mês<div class="field"><span data-icon="calendar"></span><select id="g-mes"></select></div></label>
+            <label>Ano<div class="field"><span data-icon="calendar"></span><select id="g-ano"></select></div></label>
+          </div>
+          <label>Unidade<div class="field"><span data-icon="folder"></span><select id="g-unidade"></select></div></label>
+          <div class="hint"><span data-icon="info" class="ic-orange"></span>Cole sua agenda como recebeu:</div>
+          <textarea id="g-texto" placeholder="Domingos – Culto | 19h&#10;03/01 – Dc. Romário Ribeiro&#10;10/01 – Pr. João e Pra. Maria&#10;..."></textarea>
+          <div class="two">
+            <button class="btn ghost tall" id="g-carregar"><span data-icon="refresh"></span>Usar a agenda salva deste mês</button>
+            <button class="btn primary tall" id="g-ler"><span data-icon="send"></span>Ler agenda<span data-icon="chev"></span></button>
+          </div>
+        </div>
+
+        <div class="card col wide">
+          <div class="card-head">
+            <h2><i class="num">2</i>Confira os cultos</h2>
+            <div class="row gap">
+              <button class="btn ghost sm" id="g-add"><span data-icon="plus"></span>Linha</button>
+              <button class="btn ghost sm" id="g-limpar"><span data-icon="refresh"></span>Limpar</button>
+            </div>
+          </div>
+          <div class="tbl-wrap grow">
+            <table class="tbl" id="g-tabela">
+              <thead><tr>
+                <th></th>
+                <th><span data-icon="calendar"></span>Data</th>
+                <th><span data-icon="clock"></span>Horário</th>
+                <th><span data-icon="users"></span>Culto</th>
+                <th><span data-icon="user"></span>Nome(s)</th>
+                <th><span data-icon="image"></span>Fotos</th>
+                <th><span data-icon="layers"></span>Template</th>
+                <th></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty" id="g-vazio">
+              <svg viewBox="0 0 140 110" class="empty-art"><rect x="14" y="22" width="84" height="70" rx="10" fill="#ff6a13"/><rect x="14" y="22" width="84" height="18" rx="9" fill="#ff8a3d"/><rect x="30" y="12" width="8" height="20" rx="4" fill="#fff"/><rect x="74" y="12" width="8" height="20" rx="4" fill="#fff"/><g fill="#1a1416"><rect x="26" y="50" width="12" height="10" rx="2"/><rect x="44" y="50" width="12" height="10" rx="2"/><rect x="62" y="50" width="12" height="10" rx="2"/><rect x="26" y="66" width="12" height="10" rx="2"/><rect x="44" y="66" width="12" height="10" rx="2"/></g><circle cx="96" cy="78" r="22" fill="#fff"/><circle cx="96" cy="78" r="17" fill="#1a1416"/><path d="M96 68v11l7 4" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M112 20l8-8M118 32h10M116 26l9-3" stroke="#ff6a13" stroke-width="4" stroke-linecap="round"/></svg>
+              <p class="big">Copie a agenda ao lado e clique em <b class="o">Ler agenda</b>.</p>
+              <p class="muted">Você pode conferir qualquer campo aqui antes de gerar.</p>
+            </div>
+          </div>
+          <div class="gen-bar">
+            <div id="g-mensais" class="mensais"></div>
+            <button class="btn primary big" id="g-gerar"><span data-icon="wand"></span>Gerar artes<span data-icon="chev"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== GERAR ===== -->
+    <section class="page" id="p-gerar">
+      <div class="card">
+        <div class="card-head">
+          <h2><span data-icon="wand" class="ic-orange"></span>Gerar artes</h2>
+          <div class="row gap">
+            <button class="btn ghost sm" data-go="agenda"><span data-icon="back"></span>Voltar para a agenda</button>
+            <button class="btn ghost sm" id="g-abrir-saida"><span data-icon="folder"></span>Abrir pasta das artes</button>
+          </div>
+        </div>
+        <div id="g-ocioso" class="empty small">
+          <p class="big">Nenhuma geração em andamento.</p>
+          <p class="muted">Leia a agenda e clique em <b class="o">Gerar artes</b>.</p>
+        </div>
+        <div class="equipe-faixa">
+          <div class="gerente" data-g="criacao"><span class="gico c">1</span><div><b>Gerente de Criação</b><small>Põe cada informação na camada certa: data só com data, horário só com horário, local só com local, preletor só com preletor. Aplica as suas observações.</small><em class="g-status">Aguardando</em></div></div>
+          <div class="gerente" data-g="design"><span class="gico d">2</span><div><b>Gerente de Design</b><small>Rosto de todos no mesmo tamanho (grande), cabeça logo abaixo da data, sozinho no centro, nome longe do rosto.</small><em class="g-status">Aguardando</em></div></div>
+          <div class="gerente" data-g="revisao"><span class="gico r">3</span><div><b>Gerente de Revisão</b><small>Mede a arte pronta e confere se tudo aconteceu de verdade (✓ / ✗). O que não deu certo vai para a sua atenção.</small><em class="g-status">Aguardando</em></div></div>
+        </div>
+        <div id="g-progresso" class="hidden">
+          <div class="bar"><div id="g-bar"></div></div>
+          <div class="prog-txt" id="g-prog-txt"></div>
+        </div>
+        <div class="gerar-grid">
+          <div class="gallery big-thumbs" id="g-galeria"></div>
+          <aside class="relatorio hidden" id="g-relatorio"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TEMPLATES ===== -->
+    <section class="page" id="p-templates">
+      <div class="page-head">
+        <div><h1>Templates</h1><p class="muted">Cada PSD vira um template. Diga o que cada camada vira e descreva as regras do template.</p></div>
+        <div class="row gap">
+          <button class="btn ghost" onclick="api().abrir_pasta('templates')"><span data-icon="folder"></span>Abrir pasta</button>
+          <button class="btn primary" id="t-importar"><span data-icon="upload"></span>Importar PSD</button>
+        </div>
+      </div>
+      <div class="pastas" id="t-unidades"></div>
+      <div class="tpl-cards" id="t-lista"></div>
+    </section>
+
+    <!-- ===== EDITOR DE TEMPLATE ===== -->
+    <section class="page" id="p-editor">
+      <div class="editor">
+        <div class="ed-left">
+          <div class="preview-card"><img id="e-preview" alt=""></div>
+          <div class="card mini">
+            <h3>Campos disponíveis</h3>
+            <div class="chips" id="e-campos"></div>
+            <p class="muted small">Clique num campo “Vira” e depois num campo acima para inserir.<br>
+              Filtros: <code>|maiusculo</code> <code>|minusculo</code> <code>|titulo</code><br>
+              2 preletores: <code>{1.nome_linhas}</code> (esquerda) e <code>{2.nome_linhas}</code> (direita).</p>
+          </div>
+        </div>
+        <div class="ed-right">
+          <div class="card ed-top">
+            <div class="ed-form">
+              <div class="ed-title">
+                <div class="tile"><span data-icon="calendar2"></span></div>
+                <div><h2 id="e-titulo">Template</h2><p class="muted">Configure e visualize as informações da sua agenda</p></div>
+                <button class="btn outline" id="e-voltar"><span data-icon="back"></span>Voltar</button>
+              </div>
+              <div class="form">
+                <label>Nome<input id="e-nome"></label>
+                <label>Tipo
+                  <select id="e-tipo"><option value="culto">Uma arte por culto</option><option value="mensal">Arte do mês (vários cultos)</option></select>
+                </label>
+                <label class="span2" id="e-palavras-wrap">Use para cultos que contenham <span class="muted">(separe por vírgula)</span>
+                  <input id="e-palavras" placeholder="ex.: culto da vitória, santa ceia">
+                </label>
+                <label class="span2"><span><span data-icon="doc" class="ic-orange"></span> Descrição e regras do template</span>
+                  <textarea id="e-descricao" rows="3" placeholder="Descreva o template. Regras por semana o app entende sozinho, ex.:&#10;PRIMEIRO DOMINGO DO MÊS - CULTO DE ADORAÇÃO / SEGUNDO DOMINGO DO MÊS - CULTO COM AMIGO"></textarea>
+                  <div class="regras" id="e-regras"></div>
+                </label>
+                <label>Unidade<select id="e-unidade"></select></label>
+                <label>Horário padrão <span class="muted">(se a agenda não disser)</span><input id="e-horario" placeholder="ex.: 19h"></label>
+                <label>Formato<select id="e-formato"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" id="e-padrao"><i></i>Template padrão</label>
+                  <label class="check"><input type="checkbox" id="e-salvar-psd"><i></i>Salvar PSD utilizado também</label>
+                </div>
+              </div>
+            </div>
+            <div class="promo">
+              <svg viewBox="0 0 120 100" class="promo-art"><path d="M18 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffb066"/><path d="M100 58l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z" fill="#ffb066"/><g transform="rotate(-8 60 50)"><rect x="30" y="20" width="64" height="56" rx="10" fill="#ff6a13"/><rect x="36" y="26" width="52" height="44" rx="6" fill="#fff"/><circle cx="52" cy="40" r="6" fill="#ff6a13"/><path d="M38 68l16-16 10 10 8-8 14 14z" fill="#ff6a13"/></g></svg>
+              <p><b class="o">Qualidade</b> e organização para sua comunicação!</p>
+            </div>
+          </div>
+
+          <div class="card grow-card">
+            <div class="card-head">
+              <h2 class="caps"><span data-icon="layers" class="ic-orange"></span>Camadas</h2>
+              <div class="row gap">
+                <div class="search"><span data-icon="search"></span><input id="e-busca" placeholder="Buscar camada..."></div>
+                <div class="field sm"><span data-icon="sort"></span>
+                  <select id="e-ordem"><option value="psd">Ordem do PSD</option><option value="config">Configuradas primeiro</option><option value="nome">Nome</option></select>
+                </div>
+              </div>
+            </div>
+            <div class="aviso-box hidden" id="e-avisos"></div>
+            <div class="tbl-wrap">
+              <table class="tbl camadas" id="e-camadas">
+                <thead><tr><th title="Marcada = esta camada muda em cada arte"></th><th>Camada</th><th>Texto de exemplo</th><th title="Que tipo de informação esta camada recebe. Ela só recebe esse tipo.">Tipo</th><th>Vira</th><th title="Se o texto ficar mais largo que isso, diminui">Largura máx.</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="ed-actions">
+              <label class="check"><input type="checkbox" id="e-mostrar-todas"><i></i>Mostrar camadas que não são texto nem objeto inteligente</label>
+              <div class="row gap">
+                <button class="btn ghost danger" id="e-excluir"><span data-icon="trash"></span>Excluir</button>
+                <button class="btn ghost" id="e-abrir-ps"><i class="ps sm">Ps</i>Abrir PSD</button>
+                <button class="btn ghost" id="e-reanalisar"><span data-icon="refresh"></span>Reler PSD</button>
+                <button class="btn primary" id="e-salvar"><span data-icon="check"></span>Salvar template</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOTOS ===== -->
+    <section class="page" id="p-fotos">
+      <div class="page-head">
+        <div><h1>Banco de fotos</h1><p class="muted">O nome do arquivo é o nome da pessoa, sem o cargo (ex.: <code>João Silva.png</code>). Fotos com fundo são recortadas automaticamente pelo app.</p></div>
+        <div class="row gap">
+          <button class="btn ghost" onclick="api().abrir_pasta('fotos')"><span data-icon="folder"></span>Abrir pasta</button>
+          <button class="btn primary" id="f-adicionar"><span data-icon="plus"></span>Adicionar fotos</button>
+        </div>
+      </div>
+      <div class="pastas" id="f-pastas"></div>
+      <div class="fotos" id="f-lista"></div>
+    </section>
+
+    <!-- ===== FORMATOS ===== -->
+    <section class="page" id="p-formatos">
+      <div class="page-head">
+        <div><h1>Recriar em outro formato</h1><p class="muted">Envie um PSD e o app recria a arte em outros tamanhos: o fundo cobre a tela nova, o que encosta na borda continua na borda e o resto se reorganiza para caber. Sai um PSD editável e um PNG de cada formato.</p></div>
+        <button class="btn ghost" onclick="api().abrir_pasta('formatos')"><span data-icon="folder"></span>Abrir pasta</button>
+      </div>
+      <div class="fmt-grid">
+        <div class="card fmt-origem">
+          <h2>1. PSD de origem</h2>
+          <div id="fm-psd" class="fmt-psd vazio">
+            <p class="muted">Nenhum PSD escolhido.</p>
+          </div>
+          <button class="btn outline" id="fm-escolher"><span data-icon="upload"></span>Escolher PSD…</button>
+        </div>
+        <div class="card fmt-destinos">
+          <h2>2. Formatos que você quer</h2>
+          <div id="fm-lista" class="fmt-lista"></div>
+          <div class="row gap fmt-custom">
+            <input id="fm-nome" placeholder="Nome (ex.: Banner)">
+            <input id="fm-w" type="number" min="100" max="8000" placeholder="Largura">
+            <span class="muted">×</span>
+            <input id="fm-h" type="number" min="100" max="8000" placeholder="Altura">
+            <button class="btn ghost sm" id="fm-add"><span data-icon="plus"></span>Adicionar</button>
+          </div>
+          <button class="btn primary big" id="fm-recriar" disabled><span data-icon="wand"></span>Recriar formatos</button>
+        </div>
+      </div>
+      <div class="prog-txt" id="fm-status"></div>
+      <div class="gallery big-thumbs fmt-saidas" id="fm-saidas"></div>
+    </section>
+
+    <!-- ===== PROJETOS ===== -->
+    <section class="page" id="p-projetos">
+      <div class="page-head">
+        <div><h1>Meus Projetos</h1><p class="muted">Todas as artes que o app já gerou, separadas por mês.</p></div>
+        <button class="btn ghost" onclick="api().abrir_pasta('saidas')"><span data-icon="folder"></span>Abrir pasta</button>
+      </div>
+      <div id="pr-lista"></div>
+    </section>
+
+    <!-- ===== CONFIGURAÇÕES ===== -->
+    <section class="page" id="p-config">
+      <div class="page-head"><div><h1>Configurações</h1><p class="muted">Preferências do Replicador de Agenda.</p></div></div>
+      <div class="card cfg">
+        <label class="switch-row">
+          <div><b>Remover fundo das fotos automaticamente</b><p class="muted small">Quando uma foto tiver fundo, o app recorta a pessoa antes de gerar (a primeira vez baixa o recortador, uns 170 MB). A original fica guardada em <code>fotos\_originais</code>.</p></div>
+          <input type="checkbox" id="c-fundo" class="switch">
+        </label>
+        <label>Seu nome (aparece no canto superior)<input id="c-nome" placeholder="ex.: Davi Wagner"></label>
+        <div>
+          <b>Endereço de cada unidade</b>
+          <p class="muted small">Vai na camada de <b>Localização</b> das artes (o nome da unidade entra na linha de baixo). Unidade sem endereço mantém o texto do PSD.</p>
+          <div class="enderecos" id="c-enderecos"></div>
+        </div>
+        <div class="row gap">
+          <button class="btn ghost" onclick="api().abrir_pasta('base')"><span data-icon="folder"></span>Abrir pasta do sistema</button>
+          <button class="btn primary" id="c-salvar"><span data-icon="check"></span>Salvar</button>
+        </div>
+        <p class="muted small" id="c-base"></p>
+      </div>
+      <div class="card cfg">
+        <div>
+          <b>Versão e atualizações</b>
+          <p class="muted small">As atualizações ficam na pasta <code>Replicador de Agenda\Atualizações</code> do OneDrive da igreja. O app procura sozinho toda vez que abre e instala na próxima abertura.</p>
+          <p class="small" id="c-versao">…</p>
+        </div>
+        <label>Link ou pasta das atualizações (só se o app não achar sozinho)<input id="c-fonte" placeholder="Deixe em branco para usar o OneDrive deste PC"></label>
+        <div class="row gap">
+          <button class="btn outline" id="c-atualizar"><span data-icon="refresh"></span>Procurar atualização agora</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AJUDA ===== -->
+    <section class="page" id="p-ajuda">
+      <div class="card ajuda">
+        <h1>Como usar</h1>
+        <ol>
+          <li><b>Prepare o PSD.</b> Textos que mudam (data, nome, horário, título) como camadas de texto e as fotos dos preletores como <b>objetos inteligentes</b> dentro de um grupo chamado <code>FOTOS</code>.</li>
+          <li><b>Importe em Templates.</b> O app reconhece nomes e fotos: o da <b>esquerda é o preletor 1</b> e o da <b>direita o preletor 2</b>. Confira o que cada camada vira.</li>
+          <li><b>Escreva a descrição.</b> Regras como “PRIMEIRO DOMINGO DO MÊS - CULTO DE ADORAÇÃO” fazem o app trocar o nome do culto sozinho conforme o domingo.</li>
+          <li><b>Todo mês:</b> cole a agenda em Agenda, confira e clique em Gerar. As artes ficam em <code>saidas\ANO-MÊS</code> e em Meus Projetos.</li>
+        </ol>
+        <h3>Nomes dos preletores</h3>
+        <ul>
+          <li><code>{nome_linhas}</code> = 1ª linha com <b>cargo + primeiro nome</b>, 2ª linha com o <b>restante</b>. Ex.: DC. ROMÁRIO / RIBEIRO.</li>
+          <li>Dois preletores na mesma linha da agenda: “Pr. João e Pra. Maria”, “Pr. João / Pra. Maria” ou “Pr. João - Pra. Maria”.</li>
+          <li>Com 1 preletor só, o nome e a foto do lado 2 somem da arte.</li>
+        </ul>
+        <h3>Dicas</h3>
+        <ul>
+          <li>“Largura máx.” evita que um nome comprido estoure a arte: o texto diminui até caber.</li>
+          <li>Ao trocar a foto, a máscara antiga do objeto inteligente é removida (ela tinha o formato da pessoa anterior).</li>
+          <li>A linha de cabeçalho da agenda (ex.: “Domingos – Culto | 19h”) vale para todas as linhas abaixo dela.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="statusbar">
+  <div class="st-left"><i class="st-dot" id="st-dot"></i><span id="st-txt">Sistema pronto para uso</span></div>
+  <div class="st-right"><span data-icon="clock"></span><span id="st-ult">Última atualização: —</span></div>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+<div id="modal" class="modal hidden"></div>
+<div id="loading" class="loading hidden"><div class="spinner"></div><span id="loading-txt">Trabalhando…</span></div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
